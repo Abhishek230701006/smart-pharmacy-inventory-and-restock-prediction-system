@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Enter Daily Sales</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container my-4">
+
+    <h1 class="mb-4">📋 Enter Daily Sales</h1>
+
+    <!-- Sale form -->
+    <form method="POST" class="mb-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Save Sale</button>
+    </form>
+
+    <!-- Recent Sales Table -->
+    <h3>Recent Sales</h3>
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Medicine</th>
+                <th>Quantity Sold</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in recent_sales %}
+            <tr>
+                <td>{{ sale.medicine.name }}</td>
+                <td>{{ sale.quantity_sold }}</td>
+                <td>{{ sale.date }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">No sales recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'medicine_list' %}" class="btn btn-secondary mt-3">⬅ Back to Medicines</a>
+
+</body>
+</html>

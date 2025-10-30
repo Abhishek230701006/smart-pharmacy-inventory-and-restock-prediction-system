@@ -1,0 +1,57 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Restock Recommendations{% endblock %}
+{% block content %}
+
+<h1 class="mb-4 text-center fw-bold">💡 Medicine Restock Recommendations</h1>
+
+{% if error %}
+<div class="alert alert-danger text-center rounded-3 shadow">
+    <strong>{{ error }}</strong>
+</div>
+{% else %}
+
+<div class="row">
+    {% for item in recommendations %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card p-3 shadow-lg h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-warning">{{ item.medicine }}</h5>
+                <p class="card-text">
+                    Current Stock: <strong class="text-info">{{ item.current_stock }}</strong><br>
+                    Predicted Sales (30 days): <strong class="text-success">{{ item.predicted_sales }}</strong><br>
+                    Restock Needed: <strong class="text-danger">{{ item.restock_needed }}</strong><br>
+                    Urgency:
+                    <span class="fw-bold" style="color: {{ item.color }};">{{ item.urgency }}</span>
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar 
+                        {% if item.stock_percentage < 30 %}
+                            bg-danger
+                        {% elif item.stock_percentage < 60 %}
+                            bg-warning
+                        {% else %}
+                            bg-success
+                        {% endif %}"
+                        role="progressbar"
+                        style="width: {{ item.stock_percentage }}%;"
+                        aria-valuenow="{{ item.stock_percentage }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100">
+                        {{ item.stock_percentage }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endif %}
+
+<div class="text-center mt-4">
+    <a href="{% url 'medicine_list' %}" class="btn btn-custom btn-lg">⬅ Back to Inventory</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Distributor Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container my-4">
+
+    <h1 class="mb-4">📋 Distributor Dashboard - Stockout Predictions</h1>
+
+    <!-- 🩺 Predictions Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Medicine Name</th>
+                <th>Current Quantity</th>
+                <th>Expiry Date</th>
+                <th>Predicted Stockout Day</th>
+                <th>Predicted Next Month Quantity</th>
+                <th>Recommended Reorder</th>
+                <th>Alerts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in predictions %}
+                <tr {% if item.stockout_day and item.stockout_day <= today %} class="table-warning" {% endif %}>
+                    <td>{{ item.medicine.name }}</td>
+                    <td>{{ item.medicine.quantity }}</td>
+                    <td>{{ item.medicine.expiry_date }}</td>
+                    <td>
+                        {% if item.stockout_day %}
+                            {{ item.stockout_day }}
+                        {% else %}
+                            No stockout predicted
+                        {% endif %}
+                    </td>
+                    <td>{{ item.predicted_next_month }}</td>
+                    <td>{{ item.reorder_quantity }}</td>
+                    <td>
+                        {% for alert in item.alerts %}
+                            <div>{{ alert }}</div>
+                        {% empty %}
+                            -
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No medicines found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 📊 Top 5 Medicines Section -->
+    <h2 class="mt-5 mb-3">📊 Top 5 Medicines Likely to Stock Out Soon</h2>
+    <div id="stockout-chart" style="height:400px;"></div>
+
+    <!-- ✅ Plotly Chart -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script>
+        const names = JSON.parse('{{ top5_names|escapejs }}');
+        const days = JSON.parse('{{ top5_days|escapejs }}');
+
+        if (names.length > 0) {
+            const data = [{
+                x: names,
+                y: days,
+                type: 'bar',
+                marker: { color: 'orange' }
+            }];
+
+            const layout = {
+                title: 'Top 5 Medicines (Days Until Stockout)',
+                xaxis: { title: 'Medicine' },
+                yaxis: { title: 'Days Until Stockout' }
+            };
+
+            Plotly.newPlot('stockout-chart', data, layout);
+        } else {
+            document.getElementById('stockout-chart').innerHTML =
+                "<p class='text-muted'>No stockout predictions available.</p>";
+        }
+    </script>
+
+    <a href="{% url 'medicine_list' %}" class="btn btn-secondary mt-4">⬅ Back to Inventory</a>
+
+</body>
+</html>

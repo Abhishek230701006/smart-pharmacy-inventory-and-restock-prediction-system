@@ -1,0 +1,64 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Medicines{% endblock %}
+{% block content %}
+
+<h1 class="mb-4 text-center fw-bold">💊 Medicine Inventory</h1>
+
+{% if alerts %}
+<div class="alert alert-danger rounded-3 shadow">
+    <h5 class="fw-bold">⚠ Alerts</h5>
+    <ul class="mb-0">
+        {% for alert in alerts %}
+        <li>{{ alert }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Search Bar -->
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Search medicine..." value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-custom">Search</button>
+    </div>
+</form>
+
+<!-- Add Medicine -->
+<a href="{% url 'add_medicine' %}" class="btn btn-custom mb-3">➕ Add New Medicine</a>
+
+<div class="card p-3 shadow-lg">
+    <table class="table table-borderless text-white">
+        <thead>
+            <tr class="fw-bold">
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for med in medicines %}
+            <tr class="{% if med.expiry_date < today %}table-danger{% elif med.quantity < 10 %}table-warning{% endif %}">
+                <td>{{ med.name }}</td>
+                <td>{{ med.quantity }}</td>
+                <td>{{ med.expiry_date }}</td>
+                <td>
+                    <a href="{% url 'update_medicine' med.id %}" class="btn btn-sm btn-light">Update</a>
+                    <a href="{% url 'delete_medicine' med.id %}" class="btn btn-sm btn-danger">Delete</a>
+                    <a href="{% url 'predict_medicine' med.id %}" class="btn btn-sm btn-info">Predict</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center">No medicines found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4 text-center">
+    <a href="{% url 'enter_sales' %}" class="btn btn-success btn-lg me-2">💰 Enter Daily Sales</a>
+    <a href="{% url 'predict_sales' %}" class="btn btn-info btn-lg">📊 View 30-Day Predictions</a>
+     <a href="{% url 'restock_recommendations' %}" class="btn btn-success btn-lg me-2">RESTOCK RECOMMENDATIONS</a>
+</div>
+
+{% endblock %}

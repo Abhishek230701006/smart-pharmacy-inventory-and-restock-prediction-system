@@ -1,0 +1,113 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Sales Predictions{% endblock %}
+{% block content %}
+
+<h1 class="mb-5 text-center fw-bold">📊 30-Day Sales Prediction Dashboard</h1>
+
+{% if error %}
+<p class="text-center fs-5 text-danger">{{ error }}</p>
+{% else %}
+
+<!-- 💊 Predictions Table Card -->
+<div class="card p-4 shadow-lg mb-5">
+    <h2 class="text-center fw-semibold mb-4">💊 Medicine Sales Forecast</h2>
+
+    {% if predictions %}
+    <div class="table-responsive">
+        <table class="table table-borderless align-middle text-white">
+            <thead class="fw-bold text-white" style="background: rgba(255, 255, 255, 0.15);">
+                <tr>
+                    <th>Medicine</th>
+                    <th>Predicted Sales (30 Days)</th>
+                    <th>Current Stock</th>
+                    <th>Run-Out Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in predictions %}
+                <tr style="background: rgba(255,255,255,0.05);">
+                    <td>{{ p.medicine }}</td>
+                    <td>{{ p.predicted_30_days }}</td>
+                    <td>{{ p.current_stock }}</td>
+                    {% if p.will_run_out == "⚠️ YES" %}
+                        <td class="fw-bold text-danger">{{ p.will_run_out }}</td>
+                    {% else %}
+                        <td class="fw-bold text-success">{{ p.will_run_out }}</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="text-center text-light mt-3">No prediction data available yet.</p>
+    {% endif %}
+</div>
+
+<!-- 📈 Chart Card -->
+<div class="card p-5 shadow-lg mb-5">
+    <h2 class="text-center fw-semibold mb-4">📈 Predicted Sales Overview</h2>
+    <canvas id="predictionChart" class="w-100" style="max-height: 450px;"></canvas>
+</div>
+
+<!-- JSON for Chart.js -->
+{{ predictions|json_script:"predictions_data" }}
+{% endif %}
+
+<!-- 🔙 Back Button -->
+<div class="text-center mt-4">
+    <a href="{% url 'medicine_list' %}" class="btn btn-custom px-4 py-2 fw-bold">⬅ Back to Dashboard</a>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const rawData = JSON.parse(document.getElementById('predictions_data').textContent);
+    const labels = rawData.map(item => item.medicine);
+    const data = rawData.map(item => item.predicted_30_days);
+
+    const ctx = document.getElementById('predictionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Predicted 30-Day Sales',
+                data: data,
+                backgroundColor: [
+                    '#6366F1', '#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6'
+                ],
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: { color: '#fff' }  // keep white for dark bg
+                },
+                title: {
+                    display: true,
+                    text: '30-Day Predicted Sales by Medicine',
+                    color: '#fff',
+                    font: { size: 18, weight: 'bold' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#ddd' },
+                    grid: { color: 'rgba(255,255,255,0.1)' }
+                },
+                x: {
+                    ticks: { color: '#ddd' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

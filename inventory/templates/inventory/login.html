@@ -1,0 +1,33 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Login | Pharmacy AI{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card p-4 shadow-lg" style="width: 380px; border-radius: 15px;">
+        <h3 class="text-center fw-bold mb-4">🔐 Login to Continue</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-white">Username</label>
+                {{ form.username }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-white">Password</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold">
+                Login
+            </button>
+        </form>
+
+        <p class="text-center mt-3 mb-0 text-white-50">
+            Don’t have an account?
+            <a href="{% url 'signup' %}" class="text-warning fw-semibold text-decoration-none">
+                Sign up here
+            </a>
+        </p>
+    </div>
+</div>
+
+{% endblock %}
